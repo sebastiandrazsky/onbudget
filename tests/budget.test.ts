@@ -307,9 +307,9 @@ describe('concurrent requests (subagents beside the main thread)', () => {
     const w = world(on, { env: LOG })
     await start($)
     await run($, '$50 task')
-    const holds = [deferred(), deferred(), deferred()]
+    const holds = [deferred(), deferred(), deferred()] as const
     const costs = [0.4, 0.11, 0.23]
-    w.reply = e => ({ cost: costs[Number(e.index)], hold: holds[Number(e.index)].promise })
+    w.reply = e => ({ cost: costs[Number(e.index)], hold: holds[Number(e.index)]?.promise })
     const running = [0, 1, 2].map(i => step($, { index: i, agentId: i ? `agent-${i}` : undefined }))
     await w.clock.settle()
     holds[1].open(); await running[1]

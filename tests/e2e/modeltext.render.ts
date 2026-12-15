@@ -1,15 +1,18 @@
 // Renders every text the model can receive from onbudget, over a matrix of states, as JSON lines on stdout
-// ("MODELTEXT {...}"). tests/e2e/modeltext.py copies this file into two checkouts (as tests/zz_modeltext.test.ts, beside
-// a copy of tests/world.ts as tests/zz_world.ts, so the harness is the same for both), runs `claude plugin test` in each,
-// and compares the bytes. Not a test of its own: its name does not end in .test.ts, so the suite does not run it here.
+// ("MODELTEXT {...}"). tests/e2e/modeltext.py copies this file into two checkouts (as tests/e2e/zz_modeltext.test.ts,
+// with this repository's tests/world.ts, so the harness is the same for both), runs `claude plugin test` in each, and
+// compares the bytes. Not a test of its own: its name does not end in .test.ts, so the suite does not run it here.
 //
 // Two parts. "core": the functions in hooks/core.ts that build model text, called directly over a large matrix of
 // budgets. "hooks": the plugin's own hooks in a scripted world, capturing what reaches the model: the submitted task,
 // the line after each tool result, the note with a follow-up prompt, the reminder after a compaction, the made-up
 // answer of a refused or unchecked request, the effort each request is sent at, and each countdown attachment.
 import { describe, test, expect } from 'claude-code/testing'
-import { type Budget, type Stop, type Wall, type WindowKind, failClosedText, isDefaultCountdown, meterLine, protocol, refusalText, reminder, shown } from '../hooks/core.ts'
-import { world, step, start, run, prompt, tool, attach, compact, deferred, LOG } from './zz_world.ts'
+import { type Budget, type Stop, type Wall, type WindowKind, failClosedText, isDefaultCountdown, meterLine, protocol, refusalText, reminder, shown } from '../../hooks/core.ts'
+import { world, step, start, run, prompt, tool, attach, compact, deferred, LOG } from '../world.ts'
+
+// The test runtime has a console; the engine's types (es2023, no DOM) do not declare one.
+declare const console: { log(line: string): void }
 
 const out = (part: string, key: string, value: unknown) => console.log('MODELTEXT ' + JSON.stringify({ part, key, value }))
 
@@ -164,7 +167,7 @@ describe('hooks', () => {
     await start($)
     await run($, '$1 Parallel task.')
     await w.clock.advance(5)
-    const gates = [deferred(), deferred()]
+    const gates = [deferred(), deferred()] as const
     let k = 0
     w.reply = () => ({ cost: 0.15, tools: ['Bash'], hold: gates[k++]?.promise })
     const a = step($, { agentId: 'agent-a' })
@@ -186,7 +189,7 @@ describe('hooks', () => {
     await w.clock.advance(5)
     w.reply = () => ({ cost: 0.25, tools: ['Bash'] })
     await step($)
-    const gates = [deferred(), deferred()]
+    const gates = [deferred(), deferred()] as const
     let k = 0
     w.reply = () => ({ cost: 0.1, tools: ['Bash'], hold: gates[k++]?.promise })
     const a = step($, { agentId: 'agent-a' })

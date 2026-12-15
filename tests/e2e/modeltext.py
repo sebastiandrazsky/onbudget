@@ -30,12 +30,12 @@ COVER = [
 
 def render(plugin, scratch, label):
     d = os.path.join(scratch, label)
-    os.makedirs(os.path.join(d, 'tests'))
+    os.makedirs(os.path.join(d, 'tests', 'e2e'))
     for part in ('hooks', '.claude-plugin'):
         shutil.copytree(os.path.join(plugin, part), os.path.join(d, part))
     if os.path.exists(os.path.join(plugin, 'tsconfig.json')): shutil.copy(os.path.join(plugin, 'tsconfig.json'), d)
-    shutil.copy(os.path.join(HERE, '..', 'world.ts'), os.path.join(d, 'tests', 'zz_world.ts'))
-    shutil.copy(os.path.join(HERE, 'modeltext.render.ts'), os.path.join(d, 'tests', 'zz_modeltext.test.ts'))
+    shutil.copy(os.path.join(HERE, '..', 'world.ts'), os.path.join(d, 'tests', 'world.ts'))
+    shutil.copy(os.path.join(HERE, 'modeltext.render.ts'), os.path.join(d, 'tests', 'e2e', 'zz_modeltext.test.ts'))
     p = subprocess.run([CLAUDE, 'plugin', 'test', d], capture_output=True, text=True)
     text = p.stdout + '\n' + p.stderr  # a test's console output goes to one stream or the other, by build
     rows = [json.loads(l[len('MODELTEXT '):]) for l in text.splitlines() if l.startswith('MODELTEXT ')]

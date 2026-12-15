@@ -389,7 +389,7 @@ async function command($: Engine, args: string): Promise<{ say: string; prompt?:
 
   // The account's windows as walls, from the readings at hand; a window with nothing left refuses the budget.
   const fresh = (): Budget => ({
-    v: 1, raw: c.raw, spec, task: c.task.split('\n')[0].slice(0, 120), usd, rate, allowance, pending: pending || undefined,
+    v: 1, raw: c.raw, spec, task: (c.task.split('\n')[0] ?? '').slice(0, 120), usd, rate, allowance, pending: pending || undefined,
     spent: 0, ledger: 0, maxStep: 0, steps: 0, refused: 0, state: 'active',
     window: spec.kind === 'usd' ? undefined : { kind: spec.window, last: restAt?.percentUsed ?? null, resetsAt: restAt?.resetsAt, moved: 0, blind: 0 },
     effortCap, remind: false, startedAt,
@@ -605,8 +605,8 @@ export const register: Register = (on, options) => {
         await save($)
         showStatus($)
         if (sizing && !b.pending) await log($, 'sized', { usd: b.usd, rate: b.rate, allowance: b.allowance ?? null, spent: b.spent })
-        const status = e.agentId === undefined && r?.stopReason === 'end_turn' ? /STATUS:\s*\**\s*(COMPLETE|INCOMPLETE)/.exec(r.answer ?? '') : null
-        if (status && interactive) say($, endText(b, status[1]))
+        const status = e.agentId === undefined && r?.stopReason === 'end_turn' ? /STATUS:\s*\**\s*(COMPLETE|INCOMPLETE)/.exec(r.answer ?? '')?.[1] : undefined
+        if (status && interactive) say($, endText(b, status))
         if (over && !b.effortOver) {
           b.effortOver = over
           await save($)

@@ -185,8 +185,9 @@ def t_calibration_persists():
           len(rows) == 1 and rows[0]['rate'] and rows[0]['rate']['source'] == 'learned' and rows[0]['rate']['points'] == 6
           and abs(rows[0]['rate']['usdPerPoint'] - 6 / (6 + 0.82)) < 1e-9 and abs(rows[0]['usd'] - round(2 * 6 / 6.82, 4)) < 1e-9,
           f"budget rows={rows} result={b.result[:200]!r} stdout={b.stdout[:200]!r} {brief(a)}")
+    # Newer builds keep stores of their own built-in plugins in the same folder; only onbudget's files are counted.
     store = [f for root, _, files in os.walk(os.path.join(home, 'plugins')) for f in files]
-    check('calibration: the store is one file of the plugin\'s own under the Claude config directory', len(store) == 1 and store[0].startswith('onbudget'), str(store))
+    check('calibration: the store is one file of the plugin\'s own under the Claude config directory', len([f for f in store if f.startswith('onbudget')]) == 1, str(store))
     if rows and rows[0].get('rate'): print(f"      note: learned rate {rows[0]['rate']} -> budget ${rows[0]['usd']}")
     c = Run('cal-rest', 'Task.', [dict(bash='echo 1', cost=0.1, five_hour=20), dict(text='ok', cost=0.1, five_hour=20)], env=dict(ONBUDGET='5h'), home=home)
     sized = c.rows('sized'); rate = (rows[0].get('rate') or {}).get('usdPerPoint') if rows else None

@@ -2,6 +2,16 @@
 
 Every change users should receive bumps the version (see README, "Development").
 
+## 0.1.3 (2026-12-15)
+
+Tested on Claude Code 2.1.347, the release current on 2026-12-15. Nothing the plugin does changes: `tests/e2e/modeltext.py` renders the same 31,396 texts from this release as from 0.1.2, and every suite passes on 2.1.288, 2.1.304 and 2.1.347.
+
+- The weekly GitHub run had failed since 2026-11-02, on the release current each week, while the plugin itself kept working: the in-engine tests and the end-to-end suites pass on 2.1.347 with 0.1.2's code. Two things had changed in Claude Code. From 2.1.316 (the first weekly run to show it), Claude Code keeps a store file for a built-in plugin in the folder where onbudget keeps its own, and `run.py` counted every file there as onbudget's; it now counts only onbudget's. From 2.1.325, `claude plugin validate --strict` type-checks the plugin's TypeScript, tests included, with strict index checks, and fails on each type error it reports as a warning.
+- The code now passes that check. In `hooks/`, five reads of a regular-expression group, an array element or a task's first line, each of which always has a value, gained a guard; no behavior changes. The tests gained the same kind of guards, the `resume` field that `session.end` now requires, and declarations of `console` and `setTimeout`, which the test runtime provides and the engine's types leave out.
+- The two templates that render the README's texts and the model's texts now import from where they sit in `tests/e2e/`, so they type-check there; `readme.py` and `modeltext.py` copy them to `tests/e2e/` in their scratch copies.
+- `/onbudget` says the plugin was tested on Claude Code 2.1.288 to 2.1.347. On 2.1.347, `wire.py` found no token countdown attached to its requests, so its countdown checks held trivially; onbudget still leaves the countdown out under a budget on builds that send it.
+- The known issue of 0.1.0 remains: in `claude -p`, set the budget with `ONBUDGET`.
+
 ## 0.1.2 (2026-10-22)
 
 A session now starts in about 15 to 25 ms however many records the store holds; only the first session start of each day still goes through other sessions' records. No change to anything the model reads or to any budget decision: `tests/e2e/modeltext.py` renders the same 31,396 texts as at `c82a535`.

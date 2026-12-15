@@ -433,10 +433,11 @@ describe('the event log', () => {
     w.reply = () => ({ cost: 0.01 })
     for (let i = 0; i < 205; i++) await step($)
     const paths = logChunks(w).map(([p]) => p)
+    const [first, second] = paths
     expect(paths.length).toBe(2)
-    expect(paths[0].endsWith('/log/events.jsonl') && paths[1] === paths[0].replace('events.jsonl', 'events.1.jsonl') && paths[0].startsWith('/')).toBe(true)
+    expect(first?.endsWith('/log/events.jsonl') && second === first.replace('events.jsonl', 'events.1.jsonl') && first.startsWith('/')).toBe(true)
     expect([...w.files.keys()].every(p => paths.includes(p))).toBe(true)
-    expect(logChunks(w)[0][1].trim().split('\n').length).toBe(200)
+    expect(logChunks(w)[0]?.[1].trim().split('\n').length).toBe(200)
     expect(rows(w, 'step').length).toBe(205)
     expect(rows(w, 'session.start')[0]).toEqual({ sid: 'session-1', budget: null, restored: false, effortCap: 'medium', history: false, version: { version: 'test' } })
   })

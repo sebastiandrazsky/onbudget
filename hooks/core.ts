@@ -2,8 +2,8 @@
 // register.ts is the only file that talks to Claude Code; everything it decides, it decides here.
 
 export const NAME = 'onbudget' // command and plugin name (see README, "Renaming")
-export const VERSION = '0.1.2' // as in .claude-plugin/plugin.json (a test compares them)
-export const TESTED = 'Claude Code 2.1.288 to 2.1.306' // the builds every suite passed on
+export const VERSION = '0.1.3' // as in .claude-plugin/plugin.json (a test compares them)
+export const TESTED = 'Claude Code 2.1.288 to 2.1.347' // the builds every suite passed on
 
 /**
  * Claude Code's own countdown, `<total_tokens>N tokens left</total_tokens>`, which 2.1.304 attaches to requests (type
@@ -123,6 +123,7 @@ export function parseBudget(text: string): { spec: Spec; raw: string; length: nu
     return { spec: { kind: 'usd', usd }, raw: `$${m[1]}`, length: m[0].length }
   }
   if (m[4] !== undefined) return { spec: { kind: 'rest', window: windowOf(m[4]) }, raw: m[4].toLowerCase(), length: m[0].length }
+  if (m[2] === undefined || m[3] === undefined) return null // not reached: the pattern matched, so its percentage form did
   const points = Number(m[2])
   if (!(points > 0) || points > 100) return { error: `${NAME}: a percentage budget must be more than 0% and at most 100%` }
   return { spec: { kind: 'pct', window: windowOf(m[3]), points }, raw: `${m[2]}% ${m[3].toLowerCase()}`, length: m[0].length }
@@ -469,7 +470,7 @@ function stopShort(b: Budget, stop: Stop | undefined): string {
 /** The first of the forms that fits in STATUS_MAX, its fields joined; the last one cut to fit when none does. */
 function fit(forms: string[][]): string {
   const lines = forms.map(f => f.filter(Boolean).join(' · '))
-  const line = lines.find(l => l.length <= STATUS_MAX) ?? lines[lines.length - 1]
+  const line = lines.find(l => l.length <= STATUS_MAX) ?? lines[lines.length - 1] ?? ''
   return line.length <= STATUS_MAX ? line : `${line.slice(0, STATUS_MAX - 1)}…`
 }
 
@@ -541,11 +542,12 @@ export const failClosedText = (reason: string) =>
 export function effortBeneath(trace: readonly { plugin: string; received: unknown }[] | undefined, mine: unknown, cap: Effort | 'keep'): { effort: string; by: string } | null {
   if (cap === 'keep' || !trace?.length) return null
   const effortOf = (x: unknown) => (typeof x === 'object' && x !== null ? (x as { effort?: unknown }).effort : undefined)
-  const sentWith = effortOf(trace[trace.length - 1].received)
-  if (typeof sentWith !== 'string' || cappedEffort(sentWith, cap) === sentWith) return null
-  let by = trace[0].plugin
-  for (let i = 1; i < trace.length; i++) if (effortOf(trace[i].received) !== effortOf(trace[i - 1].received)) { by = trace[i - 1].plugin; break }
-  return effortOf(trace[0].received) === mine ? { effort: sentWith, by } : null
+  const first = trace[0]
+  const sentWith = effortOf(trace[trace.length - 1]?.received)
+  if (!first || typeof sentWith !== 'string' || cappedEffort(sentWith, cap) === sentWith) return null
+  let by = first.plugin
+  for (let i = 1; i < trace.length; i++) if (effortOf(trace[i]?.received) !== effortOf(trace[i - 1]?.received)) { by = trace[i - 1]?.plugin ?? by; break }
+  return effortOf(first.received) === mine ? { effort: sentWith, by } : null
 }
 
 /** The effort to send: the caller's, lowered to the cap when it is above it. Never raised. A numeric effort is left alone. */

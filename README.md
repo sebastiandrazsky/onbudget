@@ -65,7 +65,7 @@ At $2.47 on Claude Code 2.1.304 (the release current on 2026-10-20):
 
 - No onbudget run has gone over its budget: 12 runs with the real model, on Claude Code 2.1.289 and 2.1.304 (10 seven-task sessions and 2 single tasks). 11 of the 12 ended by themselves with a report.
 - On 2.1.304 it is parity: onbudget finished no more tasks than plain Claude Code under its own cap or a sentence in the prompt. With n of 2 or 3, a difference of a task or less is noise. The six-task `--max-budget-usd` run did most of its work in seven subagents that Claude Code ran on Claude Sonnet 5.5 ($1.32 of its $2.25); the other, Opus only, finished 5 of 7.
-- The build that ships is not byte for byte the one round two ran (git tag `eval-freeze-3`). `git diff eval-freeze-3 -- hooks .claude-plugin` shows these changes: weekly sizing (a weekly budget counts the window's points unless `usdPerPointWeek` is set); display text (the command's answers, the status line, the end-of-task line and the manifest's descriptions); the event log, which is off unless `ONBUDGET_LOG=1` and goes only to `log/events.jsonl` in the plugin's own folder, where round two's build wrote it to a file the variable named; the variable `ONBUDGET_EFFORT`, removed, so that the `effort` option alone sets the cap (default `medium`, as before); an icon; from 0.1.1, the version number and the manifest's listing fields; and, from 0.1.2, other sessions' expired records gone through once a day instead of at every session start. Rendered side by side with `tests/e2e/modeltext.py`, what the model receives is byte for byte the same under dollar and 5-hour budgets, which is what round two ran, and differs only under weekly budgets.
+- The build that ships is not byte for byte the one round two ran (git tag `eval-freeze-3`). `git diff eval-freeze-3 -- hooks .claude-plugin` shows these changes: weekly sizing (a weekly budget counts the window's points unless `usdPerPointWeek` is set); display text (the command's answers, the status line, the end-of-task line and the manifest's descriptions); the event log, which is off unless `ONBUDGET_LOG=1` and goes only to `log/events.jsonl` in the plugin's own folder, where round two's build wrote it to a file the variable named; the variable `ONBUDGET_EFFORT`, removed, so that the `effort` option alone sets the cap (default `medium`, as before); an icon; from 0.1.1, the version number and the manifest's listing fields; from 0.1.2, other sessions' expired records gone through once a day instead of at every session start; and, from 0.1.3, guards that the type check of `claude plugin validate` asks for, which change no behavior, and the range of tested builds. Rendered side by side with `tests/e2e/modeltext.py`, what the model receives is byte for byte the same under dollar and 5-hour budgets, which is what round two ran, and differs only under weekly budgets.
 - On 2.1.289, with an earlier build of onbudget (git tag `eval-freeze`), plain Claude Code under a cap split the work across subagents in six of eight runs and was cut off mid-work; that round's table is in `REPORT.md`.
 - Every run had a one-line `~/CLAUDE.md` in context, a pointer to a writing-style skill.
 
@@ -86,7 +86,7 @@ Budgets on the weekly window already exist: redline (sankalpgunturi/redline, `80
 
 ## Install
 
-onbudget needs Claude Code 2.1.287 or later: from that release the mods API it is built on (function hooks in plugins) is on by default. Its test suites passed on Claude Code 2.1.288, 2.1.304 and 2.1.306 on macOS; GitHub Actions runs the validations, the in-engine tests, `run.py` and `wire.py` on Linux with the release current at each push.
+onbudget needs Claude Code 2.1.287 or later: from that release the mods API it is built on (function hooks in plugins) is on by default. Its test suites passed on Claude Code 2.1.288, 2.1.304, 2.1.306 and 2.1.347 on macOS; GitHub Actions runs the validations, the in-engine tests, `run.py` and `wire.py` on Linux with the release current at each push and every week.
 
 ```bash
 claude plugin marketplace add sebastiandrazsky/onbudget
@@ -96,7 +96,7 @@ claude plugin install onbudget@onbudget
 Inside a Claude Code session the same two commands start with `/plugin` instead of `claude plugin`. To stay on this release until you choose to move, add the marketplace pinned to its tag instead:
 
 ```bash
-claude plugin marketplace add sebastiandrazsky/onbudget#v0.1.2
+claude plugin marketplace add sebastiandrazsky/onbudget#v0.1.3
 ```
 
 From a local checkout, for one session: `claude --plugin-dir /path/to/onbudget`.
@@ -107,7 +107,7 @@ Type `/onbudget`. It should answer `onbudget: no budget is set` and name its ver
 
 Nothing outside the plugin enforces a budget. If the plugin does not run, requests are neither metered nor refused, and `ONBUDGET` is ignored, so a headless task runs with no budget at all. That happens when Claude Code starts in safe mode (`--safe-mode`) or `--bare` mode, which load no plugins; when an organisation's managed settings turn plugins or mods off; when Anthropic switches the mods API off; and when Claude Code unloads the plugin (see "The hooks worker" under Limitations). A plugin that runs before onbudget can also skip its hooks; from 2.1.304 the transcript names the plugin and the event when it does. A request whose hook does not run is not checked, though its cost is in the ledger the next check reads. A hook that runs and fails, or runs out of time, is different: while a budget is set, the request is not sent, and the plugin says so (`[onbudget] Not sent: the budget check could not be completed`).
 
-How to tell. In a terminal session, `/onbudget` is offered when you type `/onb`, and once a budget is set a status line under the prompt shows the tier and what is left. Without the plugin, `/onbudget` is not offered and, typed anyway, is sent to Claude as an ordinary prompt. In a headless run, `claude -p "/onbudget"` prints `onbudget: no budget is set` without a model request when the plugin is running. To check one particular run, start it with `ONBUDGET_LOG=1`: as the session starts, the plugin writes `log/events.jsonl` in its own folder, beginning with a `session.start` row. For an install from the marketplace that folder is `plugins/cache/onbudget/onbudget/0.1.2` under your Claude config directory. Delete the file before the run; if the run does not write it again, the plugin did not run.
+How to tell. In a terminal session, `/onbudget` is offered when you type `/onb`, and once a budget is set a status line under the prompt shows the tier and what is left. Without the plugin, `/onbudget` is not offered and, typed anyway, is sent to Claude as an ordinary prompt. In a headless run, `claude -p "/onbudget"` prints `onbudget: no budget is set` without a model request when the plugin is running. To check one particular run, start it with `ONBUDGET_LOG=1`: as the session starts, the plugin writes `log/events.jsonl` in its own folder, beginning with a `session.start` row. For an install from the marketplace that folder is `plugins/cache/onbudget/onbudget/0.1.3` under your Claude config directory. Delete the file before the run; if the run does not write it again, the plugin did not run.
 
 ## Use
 
@@ -159,7 +159,7 @@ ONBUDGET='$3' claude -p "Implement authentication"
 ONBUDGET='5h' claude -p "Build this application"
 ```
 
-`ONBUDGET` applies to the first prompt of the session, once. If the value cannot be used, the prompt is dropped with the reason; the task is not run without its budget. When the budget stops a headless run, the run's result is the plugin's notice, which begins `[onbudget] Stopped:`. In `claude -p`, set the budget with `ONBUDGET`: the form `claude -p "/onbudget <budget> <task>"` sets the budget but can exit before the task is sent (exit code 0, nothing run, nothing spent), a known issue in 0.1.0 to 0.1.2.
+`ONBUDGET` applies to the first prompt of the session, once. If the value cannot be used, the prompt is dropped with the reason; the task is not run without its budget. When the budget stops a headless run, the run's result is the plugin's notice, which begins `[onbudget] Stopped:`. In `claude -p`, set the budget with `ONBUDGET`: the form `claude -p "/onbudget <budget> <task>"` sets the budget but can exit before the task is sent (exit code 0, nothing run, nothing spent), a known issue in 0.1.0 to 0.1.3.
 
 ## How it works
 

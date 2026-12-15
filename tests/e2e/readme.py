@@ -22,10 +22,10 @@ REMIND = 'Reminder, in case the earlier instruction was summarised away:'
 def render():
     d = tempfile.mkdtemp(prefix='onbudget-readme-')
     try:
-        os.makedirs(os.path.join(d, 'tests'))
+        os.makedirs(os.path.join(d, 'tests', 'e2e'))
         for part in ('hooks', '.claude-plugin'): shutil.copytree(os.path.join(REPO, part), os.path.join(d, part), ignore=shutil.ignore_patterns('types'))
-        shutil.copy(os.path.join(REPO, 'tests', 'world.ts'), os.path.join(d, 'tests', 'zz_world.ts'))
-        shutil.copy(os.path.join(HERE, 'readme.render.ts'), os.path.join(d, 'tests', 'zz_readme.test.ts'))
+        shutil.copy(os.path.join(REPO, 'tests', 'world.ts'), os.path.join(d, 'tests', 'world.ts'))
+        shutil.copy(os.path.join(HERE, 'readme.render.ts'), os.path.join(d, 'tests', 'e2e', 'zz_readme.test.ts'))
         p = subprocess.run([CLAUDE, 'plugin', 'test', d], capture_output=True, text=True)
     finally:
         shutil.rmtree(d, ignore_errors=True)

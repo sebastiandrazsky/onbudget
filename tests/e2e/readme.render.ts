@@ -1,10 +1,13 @@
 // Renders the texts the README quotes from the plugin's own code: the protocol, examples of the meter line, and what the
 // hooks put in the prompts they submit. tests/e2e/readme.py copies this file into a scratch copy of the plugin (as
-// tests/zz_readme.test.ts, beside tests/world.ts as tests/zz_world.ts), runs it there and fills the README in. Its name
-// does not end in .test.ts, so the suite does not run it here.
+// tests/e2e/zz_readme.test.ts, with tests/world.ts), runs it there and fills the README in. Its name does not end in
+// .test.ts, so the suite does not run it here.
 import { describe, test } from 'claude-code/testing'
-import { type Budget, type Wall, meterLine, protocol } from '../hooks/core.ts'
-import { world, step, start, run, prompt, tool, compact, LOG } from './zz_world.ts'
+import { type Budget, type Wall, meterLine, protocol } from '../../hooks/core.ts'
+import { world, step, start, run, prompt, tool, compact, LOG } from '../world.ts'
+
+// The test runtime has a console; the engine's types (es2023, no DOM) do not declare one.
+declare const console: { log(line: string): void }
 
 const out = (key: string, value: unknown) => console.log('README ' + JSON.stringify({ key, value }))
 const budget = (over: Partial<Budget>): Budget => ({

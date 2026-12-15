@@ -3,6 +3,9 @@
 import { describe, test, expect } from 'claude-code/testing'
 import { world, step, start, run, prompt, tool, measure, rows, LOG } from './world.ts'
 
+// The test runtime has timers; the engine's types (es2023, no DOM) do not declare them.
+declare function setTimeout(callback: (...args: unknown[]) => void, ms: number): unknown
+
 const near = (got: number, want: number) => expect(Math.abs(got - want) < 1e-9 ? 'near' : `${got} is not ${want}`).toBe('near')
 const NOW = 1_700_000_000_000
 const DAY = Math.floor(NOW / 86_400_000)
