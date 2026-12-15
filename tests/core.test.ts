@@ -262,7 +262,8 @@ describe('effort', () => {
 })
 
 describe('where the stop is', () => {
-  test('with requests one at a time, each no dearer than the dearest before it, CRITICAL is read before at least two requests that are then sent', () => {
+  // 2,000 simulated budgets: about 0.4 s on Claude Code 2.1.306, 2.2 s on 2.1.347, and over the default 5 s on GitHub's runner.
+  test('with requests one at a time, each no dearer than the dearest before it, CRITICAL is read before at least two requests that are then sent', { timeoutMs: 30_000 }, () => {
     let seed = 11
     const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647
     for (let run = 0; run < 2000; run++) {
