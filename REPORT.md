@@ -1,6 +1,6 @@
 # onbudget: engineering and evaluation report
 
-Paths under `eval/` refer to the tree at the tag `v0.1.0` (https://github.com/sebastiandrazsky/onbudget/tree/v0.1.0/eval): from 0.1.1, `eval/` is not on `main`, and the evaluation's commands run there and in the development archive.
+Paths under `eval/`, and `tests/e2e/dialogs.py`, refer to the tree at the tag `v0.1.0` (https://github.com/sebastiandrazsky/onbudget/tree/v0.1.0/eval): from 0.1.1, `eval/` is not on `main`, and the evaluation's commands run there and in the development archive. Where the report mentions the README and its sections, it means the README as it stood when that part was written. Those sections are now in `docs/`.
 
 Version 0.1.0, built 2026-10-08 and 09 on Claude Code 2.1.289 (CLI) and 2.1.293 (desktop-bundled), macOS, a Max subscription, Claude Opus 5.5.
 
@@ -8,7 +8,7 @@ This report was written for the first build (git tag `eval-freeze`) and its eval
 
 ## Verdict
 
-READY WITH LIMITATIONS, once you have run `CHECKLIST.md` yourself. Until then it is not ready to publish: the checklist is the one thing here a person has to do.
+READY WITH LIMITATIONS, once `CHECKLIST.md` has been run by hand in a real terminal. Until then it is not ready to publish: the checklist covers what no script can check.
 
 The plugin does what it says in headless and interactive sessions on both Claude Code builds, the evaluation finished, and its results are below. The limitations that matter:
 
@@ -56,7 +56,7 @@ The prototype multiplied points by $0.97 and $12.65, measured on one account. on
 
 Before three points of movement have been seen there is no rate. A percentage budget set then is enforced on the window's own reading, with a 3% minimum, and stops if the window fills or stops being reported. With a rate, the reading is only a backstop against a rate gone wrong.
 
-What the prototype called "calibration" was a number in a config file. What is here is a measurement with a stated direction of error. It is still an estimate of something Claude Code does not expose.
+The prototype's "calibration" was a number in a config file. onbudget's is a measurement with a stated direction of error, though still an estimate of something Claude Code does not expose.
 
 ### The protocol asks for verification and an honest ending
 
@@ -96,7 +96,7 @@ Two independent reviews were run on the code before any money was spent. The plu
 
 The harness review raised 28 findings; all were fixed or answered. The serious ones were ways to pay twice for a finished run and a signal handler that defeated `nohup`.
 
-## What was verified, what is assumed, what is untested
+## Verified, assumed and untested
 
 Verified by a test or a paid run:
 
@@ -162,7 +162,7 @@ Against plain Claude Code the difference is large. None of the eight plain runs 
 
 Against a one-paragraph budget instruction the difference is modest. onbudget completed 1.2 more tasks at $4.20 (6.7 against 5.5), 0.7 more at $2.47 (5.7 against 5.0), and the same number on the percentage budget (6 and 6). At $4.20 it finished all seven tasks in two of three runs, which no prompt-only run did. At $2.47 and on the percentage budget the gap is no larger than the spread between onbudget's own runs. With two or three runs per cell none of this is statistically established.
 
-The costs show why the two differ. A model that is told a budget and cannot see its spend plays safe: prompt-only stopped at 46% and 64% of the $4.20 budget with tasks unfinished. onbudget, shown the meter, used 73 to 87% and finished more. Prompt-only is the cheaper per completed task ($0.42 against $0.52 at $4.20). If the aim is the lowest spend, a sentence in the prompt does most of the work. If the aim is the most finished work a budget can buy, with the budget enforced and not just hoped for, the plugin adds something.
+The costs show why the two differ. A model that is told a budget and cannot see its spend plays safe: prompt-only stopped at 46% and 64% of the $4.20 budget with tasks unfinished. onbudget, shown the meter, used 73 to 87% and finished more. Prompt-only is the cheaper per completed task ($0.42 against $0.52 at $4.20). If the aim is the lowest spend, a sentence in the prompt does most of the work. If the aim is the most finished work an enforced budget can buy, the plugin adds something.
 
 No onbudget run exceeded its budget. Seven session runs and two smoke runs; the closest came to 94% of it.
 
@@ -218,12 +218,12 @@ Written and committed with the frozen build (git tag `eval-freeze-3`) before the
 
 The first round's 24 runs used Claude Code 2.1.289 and the build tagged `eval-freeze`. Two reviews later, the shipping build (`eval-freeze-3`) differs in six ways.
 
-1. **The meter says where the stop is.** "Left before the stop" is exactly what the stop rule still allows, with the reserve for the next request (and for any request in flight) taken off, so the meter reads 0 when the next request will be refused. The tier also turns CRITICAL when two requests' worth or less is left at the cost of the dearest so far. In round one's `hard-C-1` the model first read CRITICAL at $2.27 of $2.47 and the next request but one was refused; with the same figures the meter now reads CRITICAL from $1.97. A randomised test of 2,000 budgets (each request no dearer than the dearest before it) finds at least two requests sent after the first CRITICAL reading in every one.
-2. **The account's windows bound every budget.** While a budget is open, the 5-hour and weekly windows are limits too. The meter follows whichever comes first and names the window; the plugin stops at 99% (about 97% without a learned rate) with its own notice. A budget larger than what a window has left says so; a window with nothing left refuses the budget in one line, also in a new session, from the last reading kept on the machine.
-3. **`5h` and `week` are budgets**: what the window has left below 99% when the budget is set, in dollars with a learned rate and in the window's points without one. A reset during the task does not enlarge the budget.
-4. **Claude Code's own countdown is left out under a budget.** Claude Code can send `<total_tokens>N tokens left</total_tokens>` with a request: an undocumented countdown set by the server and padded to 15 million tokens. It is not new in 2.1.304: it has been in builds since at least 2.1.200 and on by default since at least 2.1.235, and 2.1.304 sends it only for models with a certain capability. (Corrected 2026-10-21; this item first said that 2.1.304 added it.) Round one's transcripts (2.1.289) carry none, while every request of round two's onbudget runs (2.1.304) was offered one. Under a budget the native figure is not the task's budget, and the build leaves it out of new requests while a budget is open. This is partial, because the system prompt's copy stays, and its effect on the model was never measured. Nothing already sent changes; after a resume every countdown gets the answer it was first sent with, by its text and the order in which that text appeared. A countdown under a million tokens, or one set with `CLAUDE_CODE_TOTAL_TOKENS_REMINDER`, is kept.
-5. **An effort cap that another plugin overrides is reported.** effortless rewrites each request's effort. onbudget reads, after each request, the effort the engine actually received (`next.trace`), and when it is above the cap logs it per request, says so once naming the plugin, and shows it in `/onbudget`. It does not compete for the order.
-6. **A receipt in points.** The end-of-task line and `/onbudget` give the whole points each window moved while the budget was open, labelled as whole points for the whole account.
+1. The meter says where the stop is. "Left before the stop" is exactly what the stop rule still allows, with the reserve for the next request (and for any request in flight) taken off, so the meter reads 0 when the next request will be refused. The tier also turns CRITICAL when two requests' worth or less is left at the cost of the dearest so far. In round one's `hard-C-1` the model first read CRITICAL at $2.27 of $2.47 and the next request but one was refused; with the same figures the meter now reads CRITICAL from $1.97. A randomised test of 2,000 budgets (each request no dearer than the dearest before it) finds at least two requests sent after the first CRITICAL reading in every one.
+2. The account's windows bound every budget. While a budget is open, the 5-hour and weekly windows are limits too. The meter follows whichever comes first and names the window; the plugin stops at 99% (about 97% without a learned rate) with its own notice. A budget larger than what a window has left says so; a window with nothing left refuses the budget in one line, also in a new session, from the last reading kept on the machine.
+3. `5h` and `week` are budgets: what the window has left below 99% when the budget is set, in dollars with a learned rate and in the window's points without one. A reset during the task does not enlarge the budget.
+4. Claude Code's own countdown is left out under a budget. Claude Code can send `<total_tokens>N tokens left</total_tokens>` with a request: an undocumented countdown set by the server and padded to 15 million tokens. It is not new in 2.1.304: it has been in builds since at least 2.1.200 and on by default since at least 2.1.235, and 2.1.304 sends it only for models with a certain capability. (Corrected 2026-10-21; this item first said that 2.1.304 added it.) Round one's transcripts (2.1.289) carry none, while every request of round two's onbudget runs (2.1.304) was offered one. Under a budget the native figure is not the task's budget, and the build leaves it out of new requests while a budget is open. This is partial, because the system prompt's copy stays, and its effect on the model was never measured. Nothing already sent changes; after a resume every countdown gets the answer it was first sent with, by its text and the order in which that text appeared. A countdown under a million tokens, or one set with `CLAUDE_CODE_TOTAL_TOKENS_REMINDER`, is kept.
+5. An effort cap that another plugin overrides is reported. The effortless plugin rewrites each request's effort. onbudget reads, after each request, the effort the engine actually received (`next.trace`), and when it is above the cap logs it per request, says so once naming the plugin, and shows it in `/onbudget`. It does not compete for the order.
+6. A receipt in points. The end-of-task line and `/onbudget` give the whole points each window moved while the budget was open, labelled as whole points for the whole account.
 
 Smaller: `/onbudget` states the version and the tested Claude Code range and says when no window reading exists yet; the evaluation's shim links are regular files; the public identity is in `LICENSE` and both manifests.
 
@@ -244,7 +244,7 @@ Smaller: `/onbudget` states the version and the tested Claude Code range and say
 3. *Hook failure semantics.* Confirmed: no change was needed. The hooks-worker refusal is a README limitation. (Corrected 2026-10-21: this item first dated it to 2.1.299, which no changelog entry supports; the README now cites the entries of 2.1.292 and 2.1.295 and the mods documentation.)
 4. *The platform converges on the meter, not the stop.* The README now leads with the refusal before sending and with weekly-window budgets.
 5. *Effort defaults per model.* Documented in the README's limitations, including Fable 5.1's default of high and the unverified cache report. No code change.
-6. *Coexistence with effortless.* Checked at effortless commit `df5602e` (2026-10-16), source read, against the fake API in both load orders (`EFFORTLESS_DIR=... python3 tests/e2e/wire.py effortless`): loaded first, onbudget's cap is overridden on the wire (effortless sent `xhigh` from its judge's verdict) and onbudget logs and names it for every such request; loaded second, the cap holds. The countdown rule and the stop held in both orders. The harness redirects only the Anthropic API, so effortless's own update check could still reach GitHub.
+6. *Coexistence with effortless.* Checked at an effortless commit of 2026-10-16, source read, against the fake API in both load orders (`EFFORTLESS_DIR=... python3 tests/e2e/wire.py effortless`): loaded first, onbudget's cap is overridden on the wire (effortless sent `xhigh` from its judge's verdict) and onbudget logs and names it for every such request; loaded second, the cap holds. The countdown rule and the stop held in both orders. The harness redirects only the Anthropic API, so effortless's own update check could still reach GitHub.
 7. *Related tools.* Named in the README's prior-art paragraph, one factual clause each.
 8. *Adoption mechanics.* The README shows the validator's calls list and states that nothing is added to context while idle. The repository was checked against the directory's pre-submission checklist (below).
 9. *Round one's false claim.* The README states it with its version and n.
@@ -308,12 +308,12 @@ Round two: $14.62 for the seven queued runs (C $5.83, D $4.31, B $4.48) and $0.2
 - The comparison with the budget sentence met its threshold exactly, and round two also shows Claude Code's own cap finishing as many tasks. I kept the table near the top as the pre-registration says, with all three rows and the losing round-one rows, and the README claims no completion advantage for onbudget on 2.1.304.
 - Leaving out Claude Code's countdown is not complete after a resume: in the first request of a resumed process a new countdown cannot be told from the ones already sent, so it is kept (one copy). Removing it would mean risking a rewrite of attachments already sent, which the brief rules out.
 - The effort cap is reported, not defended, when another plugin overrides it, as asked.
-- The account name `sebastiandrazsky` stays in the publication copy as the GitHub owner and the public address's domain, which you chose. The copy removes the home path, in both its forms, and the personal address.
+- The account name `sebastiandrazsky` stays in the publication copy on purpose, as the GitHub owner and the public address's domain. The copy removes the home path, in both its forms, and the personal address.
 - The learned weekly rate is far below the weekly point's apparent worth ($3.43 pooled against $6.49 raw, from 4 points in 19 sessions; the evaluation's own spend suggests $7 to $20). (Superseded 2026-10-21: the second addendum's item 1 bounds the weekly point at $8.50 or more and stops converting weekly budgets with the learned rate.) That is the rate erring low on purpose, with very little movement to learn from, not a defect. A `week` budget in dollars is therefore small on a new install; the README says so and points to `usdPerPointWeek`.
 
 ### The publication copy
 
-`~/Documents/onbudget-publish/onbudget` is the tree to push, and `~/Documents/onbudget` stays as the archive; its history keeps the home path, the personal address and the screen captures, and must not be pushed. The copy is this repository's whole history rewritten as `eval/README.md` describes under "In the publication copy", by `~/Documents/onbudget-publish/make_copy.py`. In the copy, `eval-freeze` is `cef1515`, `eval-freeze-2` is `5930626` and `eval-freeze-3` is `6497bcd` (here: `3dd170f`, `0efe8a5`, `9d976cb`).
+`~/Documents/onbudget-publish/onbudget` is the tree to push, and `~/Documents/onbudget` stays as the archive; its history keeps the home path, the personal address and the screen captures, and must not be pushed. The copy is this repository's whole history rewritten as `eval/README.md` describes under "In the publication copy", by `~/Documents/onbudget-publish/make_copy.py`. In the copy, `eval-freeze` is `cef1515`, `eval-freeze-2` is `5930626` and `eval-freeze-3` is `6497bcd`; in the archive the same tags have other SHAs.
 
 Checked against the directory's pre-submission checklist (claude.com/docs/plugins/pre-submission-checklist): a README of well over 40 words and a LICENSE at the root; the name `onbudget` in lowercase letters, not a reserved word (whether it is free can only be checked by the portal's Validate); `.claude-plugin/plugin.json` with author, homepage and repository; `hooks/hooks.json` with a `modules` array; no `.DS_Store`, `Thumbs.db`, `desktop.ini` or `__MACOSX` entries; file names valid on Windows and macOS; no symbolic links (the shim's two links are now copies), submodules or LFS; 456 files, the largest 95 KiB, all text; readable source, no credentials; and a README that says what the plugin and the repository's scripts run and contact.
 
@@ -327,11 +327,11 @@ A clean copy prints four zeros and the one identity, `Sebastian Drazsky <sebasti
 
 ## Addendum, 2026-10-21: the release
 
-The release commit is tagged `v0.1.0`. Against `eval-freeze-3`, what the model sees is unchanged under a dollar budget and under `5h` and `N% 5h`; it changed under `week` and `N% week` (item 1, authorised in advance; no evaluated run used a weekly budget). No paid run was made: the spend of this session is $0.
+The release commit is tagged `v0.1.0`. Against `eval-freeze-3`, what the model sees is unchanged under a dollar budget and under `5h` and `N% 5h`; it changed under `week` and `N% week` (item 1, authorised in advance; no evaluated run used a weekly budget). No paid run was made, and the work in this addendum cost $0.
 
 ### 1. A weekly budget delivers what it names
 
-The bound. The evaluation's own spend sets a floor under what a weekly point is worth on this account. In round one, $59.49 of evaluation spend (24 runs) moved the weekly reading from 9% to 15%: 6 whole points, so fewer than 7 true points, so a point is worth at least $8.50. Round two's $14.62 moved it from 9% to 11%, which gives a weaker floor of $4.87. Neither round gives a ceiling: that needs a span in which nothing else used the account, and other sessions (this engineering session among them) ran during both queues. The rate onbudget had learned stood at $3.24 to $3.49 ($3.43 pooled from 4 points in 19 sessions, against $6.49 raw). So `week` and `N% week` converted at that rate gave at most about two fifths of the share they named.
+The bound. The evaluation's own spend sets a floor under what a weekly point is worth on this account. In round one, $59.49 of evaluation spend (24 runs) moved the weekly reading from 9% to 15%: 6 whole points, so fewer than 7 true points, so a point is worth at least $8.50. Round two's $14.62 moved it from 9% to 11%, which gives a weaker floor of $4.87. Neither round gives a ceiling: that needs a span in which nothing else used the account, and other sessions ran during both queues. The rate onbudget had learned stood at $3.24 to $3.49 ($3.43 pooled from 4 points in 19 sessions, against $6.49 raw). So `week` and `N% week` converted at that rate gave at most about two fifths of the share they named.
 
 The change. A weekly budget (`week`, `N% week`) no longer converts with the learned weekly rate. Without `usdPerPointWeek` it is counted in the weekly window's own whole points, by the machinery that already counted a 5-hour budget before a rate was known:
 - `N% week` stops when the window has moved N points, good to about a point, with a 3% minimum.
@@ -346,16 +346,16 @@ Not measured. Under a budget counted in points the meter turns CRITICAL with two
 
 ### 2. Every public statement is true as of today
 
-- **The countdown.** "2.1.304 adds a countdown" is gone from the README, the CHANGELOG and this report (the first addendum's item 4 carries a dated correction). The countdown is undocumented and set by the server, padded to 15 million tokens, in builds since at least 2.1.200, on by default since at least 2.1.235, and gated on a model capability in 2.1.304.
-- **Weekly budgets as onbudget's addition.** The README's claim is replaced by the list of plugins that already budget the weekly window. What only onbudget does, as far as both Anthropic marketplaces and a GitHub search show, is to refuse the individual model request from inside Claude Code and to publish an evaluation with its raw data.
-- **"A hard budget".** The README's first line is now the one-sentence description. The guarantees define the stop and its two documented ways past: one request dearer than any before it, and Claude Code's own requests that do not pass through the hook (the next-prompt suggestion and a compaction). The protocol the model reads still says "hard usage budget"; that text is part of what the model sees under every budget, so it stays as evaluated.
-- **"One budget signal".** Removed from the CHANGELOG: the system prompt keeps its copy of the countdown.
-- **The hooks worker.** The README now says what the engine does and cites it. While the worker restarts, Claude Code refuses calls a mod's guard hook would have seen (changelog 2.1.292 and 2.1.295). A mod traced as crashing the worker is unloaded, and after three untraced crashes every installed mod is unloaded until `/reload-plugins` or a new session (mods documentation, "Troubleshoot mods"). The old "since 2.1.299" had no changelog entry behind it; the second review's item 3 above carries a dated correction. The not-running section also says that, from 2.1.304, the transcript names a plugin that skips one of onbudget's hooks.
-- **Native features.** The README gives one clause for each: `--max-budget-usd`, the countdown, the 85% warning, auto-continue at a reset, the Wrap-Up Allowance, the flag-gated near-limit note, `--task-budget` and `taskBudget`. It ends with what none of them does: a per-task budget in an interactive session, or anything at the weekly limit.
-- **Licence notices.** `eval/THIRD_PARTY_NOTICES.md` gives the licence texts of the upstream projects whose code appears in `eval/`. There are eight, not seven: boltons, falcon, markdown-it-py, pluggy, pydantic-settings and werkzeug (the seven-task session; werkzeug twice), and packaging and tenacity (round one's single-task runs, whose diffs are in `eval/runs/`).
-- **It lands early.** Stated in the guarantees and the limitations, with the figure: 19 to 25% of the budget unspent in round two's onbudget runs, all of which ended at LOW.
-- **Manifests.** The plugin's description is the one sentence, and the `usdPerPointWeek` option says what `0` now means.
-- **What only Sebastian verified.** The facts about native features and third-party plugins are as given in the brief (verified 2026-10-20 and 21). I did not re-verify them.
+- "2.1.304 adds a countdown" is gone from the README, the CHANGELOG and this report (the first addendum's item 4 carries a dated correction). The countdown is undocumented and set by the server, padded to 15 million tokens, in builds since at least 2.1.200, on by default since at least 2.1.235, and gated on a model capability in 2.1.304.
+- The README's claim that weekly budgets are onbudget's addition is replaced by the list of plugins that already budget the weekly window. What only onbudget does, as far as both Anthropic marketplaces and a GitHub search show, is to refuse the individual model request from inside Claude Code and to publish an evaluation with its raw data.
+- The README no longer opens with "a hard budget". Its first line is now the one-sentence description. The guarantees define the stop and its two documented ways past: one request dearer than any before it, and Claude Code's own requests that do not pass through the hook (the next-prompt suggestion and a compaction). The protocol the model reads still says "hard usage budget"; that text is part of what the model sees under every budget, so it stays as evaluated.
+- "One budget signal" is removed from the CHANGELOG, because the system prompt keeps its copy of the countdown.
+- On the hooks worker, the README now says what the engine does and cites it. While the worker restarts, Claude Code refuses calls a mod's guard hook would have seen (changelog 2.1.292 and 2.1.295). A mod traced as crashing the worker is unloaded, and after three untraced crashes every installed mod is unloaded until `/reload-plugins` or a new session (mods documentation, "Troubleshoot mods"). The old "since 2.1.299" had no changelog entry behind it; the second review's item 3 above carries a dated correction. The not-running section also says that, from 2.1.304, the transcript names a plugin that skips one of onbudget's hooks.
+- For Claude Code's native features, the README gives one clause each: `--max-budget-usd`, the countdown, the 85% warning, auto-continue at a reset, the Wrap-Up Allowance, the flag-gated near-limit note, `--task-budget` and `taskBudget`. It ends with what none of them does: a per-task budget in an interactive session, or anything at the weekly limit.
+- `eval/THIRD_PARTY_NOTICES.md` gives the licence texts of the upstream projects whose code appears in `eval/`. There are eight, not seven: boltons, falcon, markdown-it-py, pluggy, pydantic-settings and werkzeug (the seven-task session; werkzeug twice), and packaging and tenacity (round one's single-task runs, whose diffs are in `eval/runs/`).
+- That onbudget lands early is stated in the guarantees and the limitations, with the figure: 19 to 25% of the budget unspent in round two's onbudget runs, all of which ended at LOW.
+- In the manifests, the plugin's description is the one sentence, and the `usdPerPointWeek` option says what `0` now means.
+- The facts about native features and third-party plugins are as given in the brief, checked on 2026-10-20 and 21. I did not re-verify them.
 
 ### 3. The README can be understood in a minute
 
@@ -363,7 +363,7 @@ The first screen is 40 lines. It holds the sentence, three command lines, the th
 
 The three lines are a real capture from the smoke session on 2.1.304 (`eval/runs/interactive-real-7`). The terminal capture lost its spaces; I put them back against the plugin's own strings and changed nothing else. The status line stays cut at the terminal's width as it was. That capture's `screen.txt` is not in the publication copy, so the README names the session.
 
-The results are a short table of round two with version and n, and four lines. Round one's long table moved here, below. The first screen is also in `drafts/readme-first-screen.md` (not tracked), for Sebastian to rewrite in his own voice.
+The results are a short table of round two with version and n, and four lines. Round one's long table moved here, below. The first screen is also in `drafts/readme-first-screen.md` (not tracked), as a draft to rewrite.
 
 ### 4. The benchmark's tasks can be identified
 
@@ -378,29 +378,29 @@ Must, done. `eval/TASKS.md` covers the nine tasks: the seven of the session and 
 
 Should, done. `eval/rebuild_tasks.py` uses only the standard library. It rebuilds the lab layout that `eval/` expects (`gate1/tasks/<name>/`) from GitHub and PyPI: `python3 eval/rebuild_tasks.py --lab DIR --prove pluggy`.
 
-The proof on pluggy, which I ran again myself, took 15 seconds:
+I ran the proof on pluggy a second time. It took 15 seconds:
 - the base, hidden and fix trees are byte-identical to the lab's (94, 1 and 95 files, leaving `.git`, `venv` and caches aside);
 - the 4 hidden tests fail at base and pass at the fix;
 - 197 tests pass at both, as in the lab.
 
-The agent that wrote the script proved boltons, falcon, markdown-it-py, pydantic-settings, tenacity, werkzeug and werkzeug-cond the same way. packaging (62,000 tests) was not run.
+boltons, falcon, markdown-it-py, pydantic-settings, tenacity, werkzeug and werkzeug-cond were proved the same way. packaging (62,000 tests) was not run.
 
-It also found two things:
-- **werkzeug.** The lab's oracle lists 129 fail-to-pass ids, but 2 of them (`test_send_file::test_path` and `test_from_directory`) also pass at base. Their ids embed the scratch path, which is spelled one way at base and another at the fix. Scoring is unaffected: `lib.canon` merges the two spellings, and both tests pass at the fix. `upstream.json` lists them separately as `f2p_spelling_artifacts`.
-- **falcon.** It has a flaky test (`test_ws_enter_context_timeout`), so the run statistics in a rebuilt `oracle.json` can differ from the lab's. The pass-to-pass count matched (4,148).
+The proofs also found two things:
+- In werkzeug, the lab's oracle lists 129 fail-to-pass ids, but 2 of them (`test_send_file::test_path` and `test_from_directory`) also pass at base. Their ids embed the scratch path, which is spelled one way at base and another at the fix. Scoring is unaffected: `lib.canon` merges the two spellings, and both tests pass at the fix. `upstream.json` lists them separately as `f2p_spelling_artifacts`.
+- falcon has a flaky test (`test_ws_enter_context_timeout`), so the run statistics in a rebuilt `oracle.json` can differ from the lab's. The pass-to-pass count matched (4,148).
 
 ### 5. Repository and release hygiene
 
-- **The workflow.** `permissions: contents: read`. `actions/checkout` is pinned to `3d3c42e5aac5ba805825da76410c181273ba90b1` (v7.0.1) with `persist-credentials: false`, and `actions/setup-python` to `5fda3b95a4ea91299a34e894583c3862153e4b97` (v7.0.0). Both are the latest releases, resolved to commits with `gh api`. The push of the release is the first run on them.
-- **`SECURITY.md`.** It asks for private reports, through GitHub's private vulnerability reporting (which needs the repository to be public) or by e-mail to the public address. It also says what counts as a vulnerability.
-- **The version rule.** In the README's Development section and at the top of the CHANGELOG: every change users should receive bumps the version in `plugin.json`, both places in `marketplace.json` and `VERSION` in `hooks/core.ts`. Claude Code's plugin documentation ("Publish") says an installed plugin is updated only when its version changes.
-- **The pinned install.** `claude plugin marketplace add sebastiandrazsky/onbudget#v0.1.0`, the form the install documentation gives ("Add `#ref` to pin a branch or tag").
-- **The tag.** `v0.1.0` is an annotated tag on the release commit.
-- **Read-only listing with `gh` (2026-10-21).**
+- The workflow has `permissions: contents: read`. `actions/checkout` is pinned to the commit of v7.0.1, with `persist-credentials: false`, and `actions/setup-python` to the commit of v7.0.0. Both are the latest releases, resolved to commits with `gh api`. The push of the release is the first run on them.
+- `SECURITY.md` asks for private reports, through GitHub's private vulnerability reporting (which needs the repository to be public) or by e-mail to the public address. It also says what counts as a vulnerability.
+- The version rule is in the README's Development section and at the top of the CHANGELOG: every change users should receive bumps the version in `plugin.json`, both places in `marketplace.json` and `VERSION` in `hooks/core.ts`. Claude Code's plugin documentation ("Publish") says an installed plugin is updated only when its version changes.
+- The pinned install is `claude plugin marketplace add sebastiandrazsky/onbudget#v0.1.0`, the form the install documentation gives ("Add `#ref` to pin a branch or tag").
+- `v0.1.0` is an annotated tag on the release commit.
+- A read-only listing with `gh` (2026-10-21) showed:
   - The repository has `main` only, no releases, no deploy keys, no webhooks, no Actions secrets, and one collaborator.
   - The default workflow token is read-only.
   - Branch protection and rulesets answer "Upgrade to GitHub Pro or make this repository public". Private vulnerability reporting answers 404 while the repository is private, and `security_and_analysis` is empty.
-- **Prepared, not run.** The commands are in `drafts/github-settings.md`:
+- These settings are prepared and not yet applied; the commands are in `drafts/github-settings.md`:
   - private vulnerability reporting (public only);
   - secret scanning and push protection (free when public; paid Secret Protection when private);
   - protection of `main` with no force-push (public, or GitHub Pro);
@@ -454,19 +454,19 @@ All of these spend nothing.
 ### Where I disagree, or did something other than asked
 
 - The upstream projects are eight, not seven (item 2).
-- I used a real capture with its spaces put back instead of leaving a slot (item 3). If Sebastian prefers his own, section 10 of `CHECKLIST.md` says where to take it.
+- I used a real capture with its spaces put back instead of leaving a slot (item 3). For a capture of your own, section 10 of `CHECKLIST.md` says where to take it.
 - The weekly limit under dollar and 5-hour budgets still uses the learned weekly rate. That is a proposal for 0.1.1, not built (item 1).
 - `week` counted in points stops about two points short of what it names, at 97%. This is the existing rule for any window counted in points, and it is said when the budget is set. Making it smaller means reckoning a request at less than a point, which needs a rate.
 
 ### What I could not verify
 
-- **Claude Code 2.1.305, and 2.1.306 on macOS.** Neither is on this machine. 2.1.306 ran in CI on Linux, without the terminal suite and without effortless.
-- **The model's behaviour under a weekly budget counted in points.** That would need a paid run.
-- **The directory portal's Validate, and whether the name is free.** Only the portal can say.
-- **The facts about native features and other plugins.** These were given in the brief; I did not re-check them.
-- **The countdown's effect on the model.**
+- Claude Code 2.1.305, and 2.1.306 on macOS. Neither is on this machine. 2.1.306 ran in CI on Linux, without the terminal suite and without effortless.
+- The model's behaviour under a weekly budget counted in points. That would need a paid run.
+- The directory portal's Validate, and whether the name is free. Only the portal can say.
+- The facts about native features and other plugins. These were given in the brief; I did not re-check them.
+- The countdown's effect on the model.
 
-## Addendum, 2026-10-21: acceptance, and the final candidate
+## Addendum, 2026-10-21: acceptance, and the last candidate
 
 On 2026-10-21 the release candidate (tag `v0.1.0` on commit `c82a535` of the published repository) went through an acceptance run in real terminal sessions with the real model, on Claude Code 2.1.304. Its evidence stays private, outside both repositories, because its screen captures show this machine. It found the budget enforcement correct: the stop, the accounting, the follow-up refusal, `off`, the percentage budget, `5h` and `week` sizing, the account limits, Esc, compaction, resume, `/clear` and headless runs all behaved as documented, and no spend passed a budget. It rejected the candidate for two display defects, D1 and D2, and found four errors in `CHECKLIST.md`. This addendum is the pass that corrects them. The meter, the stop rule and every text the model reads are unchanged.
 
@@ -516,7 +516,7 @@ Against `c82a535`, all 31,396 texts are identical, and the run reports every sta
 
 ### The live re-check
 
-The fixes (`9b99c51`) were re-checked live on Claude Code 2.1.306 with Claude Opus 5.5, in an 80-column terminal, for $0.38 by Claude Code's ledger. PASS: one prefix on the end-of-task line; the 5-hour limit named on the status line under `$500` (`tier HIGH · $41.65 left (5h limit) · budget $500.00`); the end line of a `week` budget in points. Not verified live: the stop of a dollar budget that runs out. The status line was seen live with its tier and amount left up to `tier CRITICAL`, and Claude received the meter at CRITICAL with $0.00 left, but in both attempts the test driver left a Claude Code permission prompt open, so no request reached the stop. The COO accepted this item on 2026-10-21 on other evidence: the stop was seen live on 2.1.304 at `c82a535` (the acceptance's S1 and S5b), its path is unchanged (the model-text proof above), and the stop notice and the STOPPED line were drawn by 2.1.306 with a scripted model. The README's first screen is that scripted capture, labelled as such.
+The fixes (`9b99c51`) were re-checked live on Claude Code 2.1.306 with Claude Opus 5.5, in an 80-column terminal, for $0.38 by Claude Code's ledger. PASS: one prefix on the end-of-task line; the 5-hour limit named on the status line under `$500` (`tier HIGH · $41.65 left (5h limit) · budget $500.00`); the end line of a `week` budget in points. Not verified live: the stop of a dollar budget that runs out. The status line was seen live with its tier and amount left up to `tier CRITICAL`, and Claude received the meter at CRITICAL with $0.00 left, but in both attempts the test driver left a Claude Code permission prompt open, so no request reached the stop. This item was accepted on 2026-10-21 on other evidence: the stop was seen live on 2.1.304 at `c82a535` (the acceptance's S1 and S5b), its path is unchanged (the model-text proof above), and the stop notice and the STOPPED line were drawn by 2.1.306 with a scripted model. The README's first screen is that scripted capture, labelled as such.
 
 ### The paid smoke script
 
@@ -524,12 +524,12 @@ The same fault class was in `eval/interactive_smoke.py`, which answered Claude C
 
 ### The tag
 
-`v0.1.0` moved once, from `c82a535` (tag object `18f452f`) to the release commit, which carries these notes and the smoke-script change on top of the re-checked `9b99c51`. A commit cannot name its own SHA, so `RELEASE-STATE.md`, kept with the acceptance evidence, records the release commit and the new tag object. The `eval-freeze` tags do not move.
+`v0.1.0` moved once, from `c82a535` to the release commit, which carries these notes and the smoke-script change on top of the re-checked `9b99c51`. A commit cannot name its own SHA, so `RELEASE-STATE.md`, kept with the acceptance evidence, records the release commit and the new tag object. The `eval-freeze` tags do not move.
 
 ### Where I disagree, or did something other than asked
 
-- **"Cut at the terminal's width" was true.** The brief asked for that phrase to be removed, on the acceptance's reading that Claude Code cuts at a fixed 63 characters. The measurements above show the cut follows the width, so the README keeps the statement and makes it exact: 63 characters after the plugin's name at 80 columns, the width less 17 in general. The design target of 60 is unchanged.
-- **The tested range now ends at 2.1.306.** Every zero-cost suite, the terminal suite included, passed on 2.1.288, 2.1.304 and 2.1.306 (installed into a scratch npm prefix, not as a global update), so `/onbudget` and the documents say "2.1.288 to 2.1.306".
+- The phrase "cut at the terminal's width" was true. The brief asked for that phrase to be removed, on the acceptance's reading that Claude Code cuts at a fixed 63 characters. The measurements above show the cut follows the width, so the README keeps the statement and makes it exact: 63 characters after the plugin's name at 80 columns, the width less 17 in general. The design target of 60 is unchanged.
+- The tested range now ends at 2.1.306. Every zero-cost suite, the terminal suite included, passed on 2.1.288, 2.1.304 and 2.1.306 (installed into a scratch npm prefix, not as a global update), so `/onbudget` and the documents say "2.1.288 to 2.1.306".
 
 ### The directory portal's findings on `c3fe8e7` (2026-10-21)
 
