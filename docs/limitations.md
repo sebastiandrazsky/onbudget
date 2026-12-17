@@ -10,7 +10,7 @@ In a terminal session Claude Code makes a request of its own when a turn ends, t
 
 ## A small budget gives little warning
 
-A budget that fits only a few requests leaves little room for the meter to warn. In the acceptance's live runs (Claude Code 2.1.304, Claude Opus 5.5), the first request of a session cost about $0.03 to $0.07 and the next up to three times as much. Before any request has been priced the reserve is $0.05, so at $0.12 a first request of $0.065 left no room for a second, and the meter had no request at CRITICAL to show. If Claude is to see the stop coming, give a task room for several of its dearest requests.
+A budget that fits only a few requests leaves little room for the meter to warn. In live terminal sessions on 2026-10-21 (Claude Code 2.1.304, Claude Opus 5.5), the first request of a session cost about $0.03 to $0.07 and the next up to three times as much. Before any request has been priced the reserve is $0.05, so at $0.12 a first request of $0.065 left no room for a second, and the meter had no request at CRITICAL to show. If Claude is to see the stop coming, give a task room for several of its dearest requests.
 
 ## It lands early
 

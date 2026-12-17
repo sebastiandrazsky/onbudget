@@ -34,7 +34,7 @@ A window of the account is a limit of the same shape. With a rate, the window's 
 
 Claude is told the budget once, with the task, and shown the meter after every tool result. The tier is HIGH from 70% left, MEDIUM from 30% and LOW from 10%. Below that it is CRITICAL, and also when two requests' worth or less is left at the cost of the dearest so far (two points, for a budget counted in points). Claude has therefore read CRITICAL at least twice before a request can be refused, on one condition: requests go one at a time, and none costs more than the dearest before it.
 
-At small budgets that condition often fails. In the acceptance of 2026-10-21, the three live runs that came near the stop ($0.12, $0.15 and $0.25, on Claude Code 2.1.304 with Claude Opus 5.5) each read CRITICAL once, because a request cost more than any before it. None passed its budget.
+At small budgets that condition often fails. In live terminal sessions on 2026-10-21, the three runs that came near the stop ($0.12, $0.15 and $0.25, on Claude Code 2.1.304 with Claude Opus 5.5) each read CRITICAL once, because a request cost more than any before it. None passed its budget.
 
 The protocol asks Claude to stop adding scope at LOW and to leave the tree in its best verified state at CRITICAL. It asks Claude to verify before it claims anything, and to end with what is complete, what is unfinished and what was not verified. After a compaction the protocol is sent again.
 
@@ -155,4 +155,4 @@ With no budget set, every hook passes its event through unchanged; the only work
 
 While a budget is set, and only then, it changes four things: the effort of each request, one line of context after each tool result and with each follow-up prompt, whether a request is sent at all, and whether Claude Code's countdown goes into a new request.
 
-The plugin is two files, `hooks/core.ts` (the logic) and `hooks/register.ts` (the hooks), about 1,350 lines together. Release 0.1.3 installs as 38 files, about half a megabyte: the plugin, its manifests, its tests and its documents. The plugin never loads the tests. The evaluation is not among those files: from 0.1.1 it is at the tag `v0.1.0` only.
+The plugin is two files, `hooks/core.ts` (the logic) and `hooks/register.ts` (the hooks), about 1,350 lines together. An install copies about half a megabyte: the plugin, its manifests, its tests and its documents. The plugin never loads the tests. The evaluation is not among those files: from 0.1.1 it is at the tag `v0.1.0` only.

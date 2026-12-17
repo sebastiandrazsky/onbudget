@@ -83,7 +83,7 @@ None of these makes a model request or spends anything. [docs/development.md](do
 - [docs/usage.md](docs/usage.md): install, every budget form, headless runs, configuration
 - [docs/how-it-works.md](docs/how-it-works.md): the guarantees, the stop rule, the meter, and what the plugin reads, writes and adds to prompts
 - [docs/limitations.md](docs/limitations.md): how a budget can be passed, and what was not tested
-- [docs/evaluation.md](docs/evaluation.md): the benchmark results; [REPORT.md](REPORT.md) has the full engineering and evaluation report
+- [docs/evaluation.md](docs/evaluation.md): the benchmark, its method, both rounds' results and their caveats
 - [docs/alternatives.md](docs/alternatives.md): Claude Code's own limits and other budget plugins
 - [docs/development.md](docs/development.md): test setup, the paid evaluation, releasing
 - [CHANGELOG.md](CHANGELOG.md), [PRIVACY.md](PRIVACY.md), and [SECURITY.md](SECURITY.md) for reporting a vulnerability
