@@ -1,6 +1,6 @@
 // Weekly budgets: `week` and `N% week` count the weekly window's own points unless usdPerPointWeek is set, because the
-// rate learned for that window errs far low (README, "Window readings"). Other budgets keep the learned rate for the
-// weekly limit.
+// rate learned for that window errs far low (docs/limitations.md, "Window readings"). Other budgets keep the learned
+// rate for the weekly limit.
 import { describe, test, expect } from 'claude-code/testing'
 import { world, step, start, run, tool, rows, LOG } from './world.ts'
 

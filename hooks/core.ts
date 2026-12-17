@@ -1,7 +1,7 @@
 // onbudget: the budget logic. Pure functions over plain data: no engine calls, no clock, no I/O.
 // register.ts is the only file that talks to Claude Code; everything it decides, it decides here.
 
-export const NAME = 'onbudget' // command and plugin name (see README, "Renaming")
+export const NAME = 'onbudget' // command and plugin name (see docs/development.md, "Renaming")
 export const VERSION = '0.1.3' // as in .claude-plugin/plugin.json (a test compares them)
 export const TESTED = 'Claude Code 2.1.288 to 2.1.347' // the builds every suite passed on
 

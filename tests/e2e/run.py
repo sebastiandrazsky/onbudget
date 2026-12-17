@@ -150,7 +150,7 @@ def t_typed():
 
 def t_slash():
     """The registered slash command in a headless run (slash commands enabled). The task is submitted once the command
-    has returned, and `claude -p` can exit before it is sent: a known issue in 0.1.0 (README, Headless runs). What must
+    has returned, and `claude -p` can exit before it is sent: a known issue (docs/usage.md, Headless runs). What must
     hold either way: the task never reaches the model without its budget, and the spend stays within it."""
     r = Run('slash', '/onbudget $0.60 Do the three things.', BASH3, slash=True)
     b = r.rows('budget'); prompts = r.mock('prompt'); steps = r.mock('step')

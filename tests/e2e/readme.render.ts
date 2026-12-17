@@ -1,7 +1,7 @@
-// Renders the texts the README quotes from the plugin's own code: the protocol, examples of the meter line, and what the
-// hooks put in the prompts they submit. tests/e2e/readme.py copies this file into a scratch copy of the plugin (as
-// tests/e2e/zz_readme.test.ts, with tests/world.ts), runs it there and fills the README in. Its name does not end in
-// .test.ts, so the suite does not run it here.
+// Renders the texts docs/how-it-works.md quotes from the plugin's own code: the protocol, examples of the meter line,
+// and what the hooks put in the prompts they submit. tests/e2e/readme.py copies this file into a scratch copy of the
+// plugin (as tests/e2e/zz_readme.test.ts, with tests/world.ts), runs it there and fills the doc in. Its name does not
+// end in .test.ts, so the suite does not run it here.
 import { describe, test } from 'claude-code/testing'
 import { type Budget, type Wall, meterLine, protocol } from '../../hooks/core.ts'
 import { world, step, start, run, prompt, tool, compact, LOG } from '../world.ts'

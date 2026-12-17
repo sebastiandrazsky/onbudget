@@ -1,6 +1,6 @@
 # Changelog
 
-Every change users should receive bumps the version (see README, "Development").
+Every change users should receive bumps the version (see [docs/development.md](docs/development.md#releasing)).
 
 ## 0.1.3 (2026-12-15)
 

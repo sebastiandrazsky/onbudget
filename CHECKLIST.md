@@ -39,7 +39,7 @@ Accept the folder-trust question for the scratch folder: it starts on "No, exit"
 - [ ] `/onbudget $0.12 Write a 3,000-word design document for a plugin system, in a file, section by section.`
 - [ ] As the spend nears the stop the status line's tier turns CRITICAL, with what is left beside it. It stays CRITICAL for two of Claude's steps only if no request costs more than the dearest before it; at a budget this small the next request often costs several times the first, and then CRITICAL shows for one step or none (the acceptance of 2026-10-21 saw one, on Claude Code 2.1.304).
 - [ ] Before long a message appears that begins `[onbudget] Stopped:` and states the spend, the reserve, and that it comes from the plugin and not from Claude.
-- [ ] The status line reads `onbudget: STOPPED · $… of $0.12 · /onbudget off`. The figure at the stop is at or under $0.12, or over it by less than one request. It may rise by a few cents afterwards: that is Claude Code's own prompt-suggestion request (see the README's limitations).
+- [ ] The status line reads `onbudget: STOPPED · $… of $0.12 · /onbudget off`. The figure at the stop is at or under $0.12, or over it by less than one request. It may rise by a few cents afterwards: that is Claude Code's own prompt-suggestion request (see `docs/limitations.md`).
 - [ ] Send `continue`. It is not sent: a line says the budget has stopped this session and how to go on, and Claude Code puts `continue` back into the input box. Clear it (Ctrl-U) before you type on.
 - [ ] `/onbudget off` answers `budget removed (…)`, the status line disappears, and `continue` now gets a normal answer.
 
@@ -86,10 +86,10 @@ claude -p --safe-mode --plugin-dir ~/Documents/onbudget "/onbudget"
 
 ## 9. The repository and the publication copy
 
-- [ ] `claude plugin validate --strict ~/Documents/onbudget/.claude-plugin/plugin.json` and `claude plugin validate --strict ~/Documents/onbudget` pass, and the "calls" list is the one in the README.
+- [ ] `claude plugin validate --strict ~/Documents/onbudget/.claude-plugin/plugin.json` and `claude plugin validate --strict ~/Documents/onbudget` pass, and the "calls" list is the one in `docs/how-it-works.md`.
 - [ ] `claude plugin test ~/Documents/onbudget` reports no failures.
 - [ ] The name in `LICENSE`, `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`, and the GitHub account in the README's install lines, are the ones you want published.
-- [ ] `REPORT.md` says the evaluation finished, and its numbers match the table in `README.md`.
+- [ ] `REPORT.md` says the evaluation finished, and its numbers match the table in `docs/evaluation.md`.
 - [ ] In a clean config directory, `claude plugin marketplace add sebastiandrazsky/onbudget` then `claude plugin install onbudget@onbudget` installs it, and `/onbudget` answers (needs read access to the repository while it is private).
 - [ ] The repository's GitHub workflow is green on its latest run.
 - [ ] You push `~/Documents/onbudget-publish/onbudget`, not `~/Documents/onbudget`: the archive's history carries your user name, home paths, e-mail and the interactive sessions' screen captures. `bash ~/Documents/onbudget-publish/check_copy.sh` shows the copy is clean (`REPORT.md` gives it, under "The publication copy"); run it again after any change to the copy.
@@ -100,8 +100,8 @@ Run each on work of your own, in a session started as in Set up or with the plug
 
 - [ ] A `5h` task, for example `/onbudget 5h <a task you would have run anyway>`. The answer gives what the 5-hour window had left; the status line moves; the task ends with Claude's STATUS line and the plugin's own line under it.
 - [ ] A `week` task, for example `/onbudget week <a task>`. The answer gives the weekly window's points; the status line and the meter read in points; the end line gives the points the weekly window moved against the points budgeted, the 5-hour window's movement, and the task's own spend in dollars.
-- [ ] A dollar budget that runs out, for example `/onbudget $0.30 <a task larger than that>`. The meter turns CRITICAL before the stop, for at least two requests if none costs more than the dearest before it (otherwise once or not at all: see the README's limitations); the stop is the plugin's notice; the spend at the stop is at or under the budget, or over it by less than one request.
-- [ ] If you want your own capture for the README's first screen, copy the status line, the stop notice and the end-of-task line from these sessions.
+- [ ] A dollar budget that runs out, for example `/onbudget $0.30 <a task larger than that>`. The meter turns CRITICAL before the stop, for at least two requests if none costs more than the dearest before it (otherwise once or not at all: see `docs/limitations.md`); the stop is the plugin's notice; the spend at the stop is at or under the budget, or over it by less than one request.
+- [ ] If you want your own capture for "What you see" in `docs/usage.md`, copy the status line, the stop notice and the end-of-task line from these sessions.
 
 ## Clean up
 

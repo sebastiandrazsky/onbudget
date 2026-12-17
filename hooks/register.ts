@@ -268,8 +268,8 @@ async function wallRates($: Engine): Promise<Record<WindowKind, Rate | null>> {
 
 /**
  * The rates a budget converts with and its walls use. A weekly budget (`week`, `N% week`) takes a weekly rate only from
- * the user's setting: the learned one errs far low for that window (README, "Window readings"), which would stop the
- * task well short of the share it names, so without a setting the budget counts the window's own points.
+ * the user's setting: the learned one errs far low for that window (docs/limitations.md, "Window readings"), which
+ * would stop the task well short of the share it names, so without a setting the budget counts the window's own points.
  */
 async function budgetRates($: Engine, spec: Spec): Promise<Record<WindowKind, Rate | null>> {
   const rates = await wallRates($)

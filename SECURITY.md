@@ -1,6 +1,6 @@
 # Security
 
-onbudget runs inside your Claude Code session. It makes no network calls, runs no commands and reads no credentials; everything it reads, writes and changes is listed in the README under "What it reads, writes and changes".
+onbudget runs inside your Claude Code session and makes no network calls. It runs no commands and reads no credentials. The section "What it reads, writes and changes" in [docs/how-it-works.md](docs/how-it-works.md#what-it-reads-writes-and-changes) lists everything it touches.
 
 ## Reporting a vulnerability
 
@@ -13,6 +13,13 @@ Include the onbudget version (`/onbudget` prints it), the Claude Code version (`
 
 ## What counts
 
-A vulnerability is anything that lets onbudget, or another plugin through it, read or write beyond what the README lists (its own store, and its event log only with `ONBUDGET_LOG=1`), make a network call, run a command, expose data, or send a request that a budget should have refused without saying so. A budget passed in one of the two documented ways (README, "What it guarantees") is a known limit, not a vulnerability.
+A vulnerability is anything that lets onbudget, or another plugin through it, do one of these:
+
+- read or write beyond what docs/how-it-works.md lists (its own store, and its event log only with `ONBUDGET_LOG=1`);
+- make a network call or run a command;
+- expose data;
+- send a request that a budget should have refused, without saying so.
+
+A budget passed in one of the two documented ways (docs/how-it-works.md, "What it guarantees") is a known limit and does not count as a vulnerability.
 
 Only the latest release is supported.
