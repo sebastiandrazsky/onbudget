@@ -144,8 +144,8 @@ const PRUNED = 'pruned'
 
 /**
  * Deletes what has expired: calibration records by the day in their key, at every load; other sessions' budgets and
- * flags by age, at most once a day. Telling their age takes a read of the store for each, and a read takes longer the
- * larger the store, so going through them at every session start made every start slower as the store grew.
+ * flags by age, at most once a day. Telling their age takes a store read for each, and reads slow down as the store
+ * grows, so doing it at every session start would slow every start.
  */
 async function prune($: Engine, now: number): Promise<void> {
   try {
@@ -493,7 +493,6 @@ export const register: Register = (on, options) => {
     return next(e)
   }).catch(($, e, next) => next(e))
 
-  // /onbudget, typed in a session.
   on('command.run', { command: 'onbudget' }, async ($, e) => {
     try {
       await ready($)

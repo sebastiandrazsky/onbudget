@@ -68,7 +68,7 @@ class Run:
         self.result = self.out.get('result') or ''
         self.session_id = self.out.get('session_id')
         all_rows = [json.loads(l) for l in open(self.api_log)] if os.path.exists(self.api_log) else []
-        # The conversation's own requests: the main thread's, recognised by the session's prompt in the first user turn.
+        # The conversation's own requests: Messages requests other than token counts and effortless's effort judge.
         self.bodies = [r['body'] for r in all_rows if r['path'].startswith('/v1/messages') and 'count_tokens' not in r['path']]
         self.main = [b for b in self.bodies if 'You choose which Claude model' not in json.dumps(b.get('system'))]
 
@@ -94,7 +94,7 @@ def bare(x):
     """A request's content without its cache_control markers, which Claude Code moves to the newest block each time, and
     with a message's text in one form (Claude Code sends the same system message as a string or as a list of blocks)."""
     if isinstance(x, dict):
-        if isinstance(x.get('content'), str): x = dict(x, content=[dict(type='text', text=x['content'])])   # Claude Code sends either form
+        if isinstance(x.get('content'), str): x = dict(x, content=[dict(type='text', text=x['content'])])
         return {k: bare(v) for k, v in x.items() if k != 'cache_control'}
     if isinstance(x, list): return [bare(v) for v in x]
     return x

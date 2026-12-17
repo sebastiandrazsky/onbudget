@@ -1,5 +1,5 @@
 """A small terminal emulator for the pseudo-terminal suites: enough of what Claude Code's renderer sends to know what is on
-screen. Used by tests/e2e/interactive.py and eval/interactive_smoke.py. Standard library only."""
+screen. Used by tests/e2e/interactive.py. Standard library only."""
 import re, unicodedata
 
 

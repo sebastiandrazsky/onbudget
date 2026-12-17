@@ -168,8 +168,6 @@ export function isStale(r: Reading, now: number): boolean {
   return Number.isFinite(t) && t <= now
 }
 
-// ---------------------------------------------------------------- what is left, and where the stop is
-
 /**
  * One limit on the task: the budget, or a window of the account. `room` is what can still be spent before the stop
  * refuses a request, with the reserve already taken off; `span` is the whole of it, for the share left; `step` is what
@@ -428,8 +426,6 @@ export function stopLabel(stop: Stop | undefined): string {
   if (stop.event === 'no-reading') return 'the usage window is not being reported'
   return stop.calibrated ? 'the usage window moved far past the budget' : 'the usage window moved its budgeted share'
 }
-
-// ---------------------------------------------------------------- the status line (shown to the person, never sent)
 
 /**
  * The longest status line: Claude Code (2.1.304 to 2.1.306) shows 63 characters of a mod's status text after the mod's

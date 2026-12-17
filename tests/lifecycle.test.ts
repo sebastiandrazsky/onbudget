@@ -18,7 +18,7 @@ describe('without the slash command (headless, SDK hosts)', () => {
     expect(w.logs[0]).toContain('budget $4.20 set')
     await step($, { effort: 'xhigh' })
     expect(w.requests[0].effort).toBe('medium')
-    const again = await prompt($, 'next', 'sdk') // the variable is used once
+    const again = await prompt($, 'next', 'sdk') // ONBUDGET applies once
     expect(again.text).toBe('next')
     expect(again.context?.[0]).toContain('[budget] spent $0.10 of $4.20')
   })
@@ -238,7 +238,7 @@ describe('what a budget survives', () => {
     const w = world(on)
     await start($)
     await run($, '$2 task')
-    await compact($, 'precompute') // installs nothing
+    await compact($, 'precompute') // sets no reminder
     expect((await tool($)).context.length).toBe(1)
     await compact($, 'auto')
     expect((await tool($, { agentId: 'agent-1' })).context.length).toBe(1) // not spent on a subagent

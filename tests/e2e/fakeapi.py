@@ -3,9 +3,9 @@
 
 Every POST to /v1/messages is logged whole (one JSON line per request: path, the request body) to the file named by
 its first argument, and answered with a short stream: the first main-conversation request one server instance answers
-gets one Bash tool call, the second a closing text, and so on (one server serves one prompt of one process). A request whose system prompt is effortless's effort judge
-gets its verdict (FAKE_JUDGE, a JSON object). Anything else gets a 404. After 200 requests every request gets a 400, so
-that a client that loops stops.
+gets one Bash tool call, the second a closing text, and so on (one server serves one prompt of one process). A request
+whose system prompt is effortless's effort judge gets its verdict (FAKE_JUDGE, a JSON object). Anything else gets a
+404. After 200 requests every request gets a 400, so that a client that loops stops.
 
   python3 fakeapi.py <log.jsonl> <port-file>     binds an ephemeral port on 127.0.0.1 and writes it to <port-file>
 

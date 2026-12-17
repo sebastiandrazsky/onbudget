@@ -190,7 +190,6 @@ def main_session():
     s.mark(); s.type('hello again')
     check('interactive: with the budget off, requests flow at the caller\'s effort again', s.wait(lambda: len(s.mock('step')) == 4, 20) and s.mock('step')[3]['effort'] == 'high' and s.shows('free again'), f"{s.mock('step')[3:]} {s.screen()[-300:]!r}")
 
-    # A second budget; interrupt a request in flight with Esc; the budget and its accounting carry on.
     s.mark(); s.type('/onbudget $5 Second task.')
     in_flight = s.wait(lambda: len(s.mock('request')) == 6, 30)  # the slow request has started
     s.pump(1.0); s.key(b'\x1b'); s.pump(2.0)

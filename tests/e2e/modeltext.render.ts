@@ -16,8 +16,6 @@ declare const console: { log(line: string): void }
 
 const out = (part: string, key: string, value: unknown) => console.log('MODELTEXT ' + JSON.stringify({ part, key, value }))
 
-// ---------------------------------------------------------------- core: the model-text builders over a matrix
-
 const budget = (over: Partial<Budget>): Budget => ({
   v: 1, raw: '$1', spec: { kind: 'usd', usd: 1 }, task: 'task', usd: 1, rate: null, spent: 0, ledger: 0, maxStep: 0, steps: 0, refused: 0,
   state: 'active', effortCap: 'medium', remind: false, startedAt: 0, ...over,
@@ -93,8 +91,6 @@ describe('core', () => {
     expect(n > 1000).toBe(true)
   })
 })
-
-// ---------------------------------------------------------------- hooks: what reaches the model in a scripted world
 
 const R5 = '2030-01-01T05:00:00.000Z'
 const R7 = '2030-01-08T00:00:00.000Z'
